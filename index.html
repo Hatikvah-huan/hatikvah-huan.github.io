@@ -163,6 +163,7 @@ body{
 .dex-i{font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.85);color:#9A835F;border:1px dashed rgba(190,165,120,.6)}
 .dex-i.got{background:#FFE9A8;color:#8A5A12;border:1px solid #FFD065}
 </style>
+<link rel="stylesheet" href="chat.css">
 </head>
 <body>
 <div id="app">
@@ -190,7 +191,13 @@ body{
     <div class="topbar">
       <div class="topbar-row">
         <div class="days" id="days"></div>
-        <div class="daytxt" id="daytxt">第 1 天 · 早上</div>
+        <div class="tb-right">
+          <div class="daytxt" id="daytxt">第 1 天 · 早上</div>
+          <button class="chat-entry" id="btnChat" aria-label="和奶濛说话">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><path d="M4.2 10.9c0-3.3 3.2-5.9 7.2-5.9s7.2 2.6 7.2 5.9-3.2 5.9-7.2 5.9c-.7 0-1.4-.1-2-.2l-3.3 1.9.8-2.9c-1.6-1-2.7-2.7-2.7-4.7Z"/></svg>
+            <i class="ce-dot" id="ceDot"></i>
+          </button>
+        </div>
       </div>
       <div class="arch" id="arch"></div>
     </div>
@@ -222,11 +229,38 @@ body{
     </div>
   </section>
 
+  <!-- ===== 和奶濛的聊天（第二层） ===== -->
+  <section id="chatPage" class="chat-page">
+    <header class="chat-nav">
+      <button class="cn-back" id="chatBack" aria-label="返回">
+        <svg viewBox="0 0 24 24" width="11" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3.5 7 12l8.5 8.5"/></svg>
+        <b class="cn-count" id="chatCount">0</b>
+      </button>
+      <h2 class="cn-title" id="chatTitle">奶濛</h2>
+      <button class="cn-more" id="chatMore" aria-label="更多">
+        <svg class="solid" viewBox="0 0 24 24" width="20" height="20"><circle cx="4.8" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19.2" cy="12" r="1.7"/></svg>
+      </button>
+    </header>
+    <div class="chat-body" id="chatBody"></div>
+    <footer class="chat-input" id="chatInput">
+      <button class="ci-btn" id="ciVoice" aria-label="语音">
+        <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="8.6" y="2.8" width="6.8" height="10.6" rx="3.4"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6v3.4"/></svg>
+      </button>
+      <div class="ci-box">
+        <textarea id="ciText" rows="1" maxlength="120"></textarea>
+      </div>
+      <button class="ci-btn ci-face" id="ciFace" aria-label="表情">🙂</button>
+      <button class="ci-btn ci-plus" id="ciPlus" aria-label="更多">＋</button>
+      <button class="ci-send" id="ciSend">发送</button>
+    </footer>
+  </section>
+
 </div>
 <div class="overlay" id="overlay"></div>
 
 <script src="app1.js"></script>
 <script src="app2.js"></script>
 <script src="dev.js"></script>
+<script src="chat.js"></script>
 </body>
 </html>

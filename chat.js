@@ -233,7 +233,19 @@
     else if (S.smart >= 6) L = ['（它在角落里摆弄什么，听见你回来，装作没听见。）'];
     else if (S.fear >= 5) L = ['（它往角落退了一点。）', '（然后又停住了。）'];
     else if (S.mood <= 2) L = ['（它趴着，妙脆角垂下来。）', '濛……'];
-    else L = ['（它抬头看了你一眼。）', '濛。'];
+    else {
+      var pool = [
+        ['（它抬头看了你一眼。）', '濛。'],
+        ['（它从窝里走出来，在你脚边停下。）'],
+        ['（它把妙脆角朝你这边偏了一点。）', '濛。'],
+        ['（它坐在那儿，看你把外套挂好。）']
+      ];
+      var last = '';
+      for (var q = msgs.length - 1; q >= 0; q--){ if (msgs[q].w === 'p' && msgs[q].t){ last = msgs[q].t; break; } }
+      var pick = rnd(pool), guard = 0;
+      while (pick[0] === last && guard++ < 6) pick = rnd(pool);
+      L = pick;
+    }
     say(L);
   }
   function autoAct(){

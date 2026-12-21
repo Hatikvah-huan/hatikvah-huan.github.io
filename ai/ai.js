@@ -1,6 +1,6 @@
-var VER='v3';
+var VER='v4';
 var CFG_KEY='naimeng_ai_cfg', HIST_KEY='naimeng_ai_hist', SAVE_KEY='naimeng_v2';
-var cfg={key:'',base:'https://api.siliconflow.cn/v1',model:'',persona:'talk',budget:10,baseBal:null};
+var cfg={key:'',base:'https://api.siliconflow.cn/v1',model:'',persona:'talk',budget:10,baseBal:null,price:{i:1,o:4}};
 var hist=[], busy=false, usage={p:0,c:0}, balance=null, balErr='';
 
 function $(id){return document.getElementById(id)}
@@ -9,6 +9,7 @@ function loadCfg(){
   try{var r=JSON.parse(localStorage.getItem(CFG_KEY)||'null'); if(r&&typeof r==='object'){
     cfg.key=r.key||''; cfg.base=r.base||cfg.base; cfg.model=r.model||''; cfg.persona=r.persona||'talk';
     cfg.budget=(r.budget==null?10:+r.budget); cfg.baseBal=(r.baseBal==null?null:+r.baseBal);
+    if(r.price&&r.price.i!=null&&r.price.o!=null) cfg.price={i:+r.price.i,o:+r.price.o};
   }}catch(e){}
 }
 function saveCfg(){try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg))}catch(e){}}
@@ -19,10 +20,18 @@ function loadHist(){
 function saveHist(){
   try{localStorage.setItem(HIST_KEY,JSON.stringify({m:hist.slice(-120),u:usage,b:balance}))}catch(e){}
 }
-function spent(){
+function estSpent(){
+  var p=cfg.price||{i:1,o:4};
+  return ((usage.p||0)*(+p.i||0) + (usage.c||0)*(+p.o||0))/1000000;
+}
+function spentByBalance(){
   if(cfg.baseBal==null||balance==null) return null;
   var d=cfg.baseBal-parseFloat(balance);
   return d>0?d:0;
+}
+function spent(){
+  var d=spentByBalance();
+  return d!=null?d:estSpent();
 }
 function budgetFull(){
   var s=spent();
@@ -69,7 +78,7 @@ function petSVG(kind, expr){
       '<g class="eye-happy" fill="none" stroke="#4A3018" stroke-width="4.5" stroke-linecap="round">' +
         '<path d="M84 110 Q92 100 100 110"/><path d="M120 110 Q128 100 136 110"/>' +
       '</g>' +
-      '<g class="eye-sad" fill="none" stroke="#4A3018" stroke-width="4" stroke-linecap="round">' +
+      '<g class="eye-sad" fill="none" stroke="#4A3018" stroke-width="4">' +
         '<path d="M84 106 Q92 114 100 108"/><path d="M120 108 Q128 114 136 106"/>' +
         '<path d="M82 96 L98 100" stroke-width="3.4"/><path d="M138 96 L122 100" stroke-width="3.4"/>' +
       '</g>' +
@@ -225,13 +234,14 @@ function errText(status,j){
   if(status===401) return 'key 无效或者已经删掉了，去设置里换一个。';
   if(status===402) return '账户余额不足（402）'+(msg?('，平台原话：'+msg):'')+'。不是本页预算拦的；想先不花钱，去模型广场挑标 Free 的模型。';
   if(status===403) return '这个模型要实名认证才给用，换一个，或者去平台完成实名。';
+  if(status===410) return '接口地址 410，这个地址已经不用了，去设置里改回 https://api.siliconflow.cn/v1';
   if(status===429) return '太快了，平台限流，等十秒再说。';
   if(status>=500) return '服务端过载了，等会儿再试。';
   return '请求失败（'+status+'）'+(msg?('：'+msg):'');
 }
 function pickExpr(t){
   t=String(t||'');
-  if(/怕|耷|低着|不敢|难过|呜|哭|对不起|走了|离开|冷|疼|饿/.test(t)) return 'sad';
+  if(/怕|耷|低着|不敢|难过|呜|哭|对不起|走了|离开|冷|疼|饿|睡|困/.test(t)) return 'sad';
   if(/蹦|摇|蹭|笑|开心|喜欢|！|好呀|嗯！/.test(t)) return 'happy';
   return 'idle';
 }
@@ -250,7 +260,7 @@ function send(){
   if(budgetFull()){
     var s0=stamp();
     toast('本页预算 ¥'+cfg.budget+' 已经花完');
-    push({r:'note',t:'本页预算 ¥'+cfg.budget+' 用完了（按起始余额减当前余额算）。要接着聊，去右上角 ··· 把预算调大。',e:1,d:s0.d,s:s0.s});
+    push({r:'note',t:'本页预算 ¥'+cfg.budget+' 用完了（按'+(spentByBalance()!=null?'起始余额减当前余额':' tokens × 单价')+'算）。要接着聊，去右上角 ··· 把预算调大。',e:1,d:s0.d,s:s0.s});
     render(); return;
   }
   var st=stamp();
@@ -263,6 +273,7 @@ function send(){
   try{ if(typeof AbortController!=='undefined'){ ctl=new AbortController(); to=setTimeout(function(){ctl.abort()},30000); } }catch(e){}
   fetch(cfg.base.replace(/\/+$/,'')+'/chat/completions',{
     method:'POST',
+    cache:'no-store',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
     body:JSON.stringify(body),
     signal:ctl?ctl.signal:undefined
@@ -303,17 +314,20 @@ function usageText(){
   if(!u) return;
   var total=usage.p+usage.c;
   var sp=spent();
-  u.textContent=VER+' · 本次累计：输入 '+usage.p+' / 输出 '+usage.c+' tokens（共 '+total+'）。'
-    +(balance!=null?('当前余额 ¥'+balance+'。'):(cfg.key?('余额取不到'+(balErr?('：'+balErr):'')+'，预算闸门暂时没用。'):''))
-    +'已花 '+(sp==null?'—':('¥'+sp.toFixed(3)))+' / 预算 '+(cfg.budget>0?('¥'+cfg.budget):'不限')+'。';
+  var byBal=(spentByBalance()!=null);
+  u.textContent=VER+' · 输入 '+usage.p+' / 输出 '+usage.c+' tokens（共 '+total+'）。'
+    +(balance!=null?('余额 ¥'+balance+'。'):(cfg.key?('余额读不到'+(balErr?('（'+balErr+'）'):'')+'，改按单价估。'):''))
+    +'已花 '+(sp==null?'—':('¥'+sp.toFixed(4)))+(byBal?'（余额差）':'（估算）')
+    +' / 预算 '+(cfg.budget>0?('¥'+cfg.budget):'不限')+'。';
 }
 
 /* ---------- 余额 ---------- */
 function fetchBalance(){
   if(!cfg.key){ balance=null; return Promise.resolve(); }
-  return fetch(cfg.base.replace(/\/+$/,'')+'/user/info',{headers:{'Authorization':'Bearer '+cfg.key}})
+  var u0=cfg.base.replace(/\/+$/,'')+'/user/info?_='+Date.now();
+  return fetch(u0,{cache:'no-store',headers:{'Authorization':'Bearer '+cfg.key}})
     .then(function(r){
-      if(!r.ok){ balErr='HTTP '+r.status; usageText(); return null; }
+      if(!r.ok){ balErr='HTTP '+r.status+(r.status===410?'，接口没了或被缓存挡了':''); usageText(); return null; }
       return r.json();
     })
     .then(function(j){
@@ -329,6 +343,7 @@ function fetchBalance(){
 function openSheet(){
   $('fKey').value=cfg.key; $('fBase').value=cfg.base; $('fModel').value=cfg.model;
   $('fBudget').value=(cfg.budget>0?cfg.budget:0);
+  $('fPrice').value=(cfg.price?((cfg.price.i||0)+'/'+(cfg.price.o||0)):'');
   var rs=document.querySelectorAll('input[name=ps]');
   for(var i=0;i<rs.length;i++) rs[i].checked=(rs[i].value===cfg.persona);
   $('mlist').classList.remove('on'); $('mlist').innerHTML='';
@@ -343,6 +358,12 @@ function applySave(){
   cfg.key=$('fKey').value.trim();
   var bv=parseFloat($('fBudget').value);
   cfg.budget=(isNaN(bv)||bv<0)?0:bv;
+  var pv=String($('fPrice').value||'').replace(/\s/g,'');
+  if(pv){
+    var m=pv.split('/');
+    var pi=parseFloat(m[0]), po=parseFloat(m[1]!=null?m[1]:m[0]);
+    if(!isNaN(pi)&&!isNaN(po)&&pi>=0&&po>=0) cfg.price={i:pi,o:po};
+  } else cfg.price={i:1,o:4};
   if(cfg.key!==oldKey){ cfg.baseBal=null; }
   cfg.base=($('fBase').value.trim()||'https://api.siliconflow.cn/v1');
   cfg.model=$('fModel').value.trim();
@@ -389,7 +410,7 @@ function listModels(){
   var base=($('fBase').value.trim()||cfg.base).replace(/\/+$/,'');
   if(!key){ toast('先填 key'); return; }
   var box=$('mlist'); box.innerHTML='<button disabled style="color:#9A9A9A">拉取中…</button>'; box.classList.add('on');
-  fetch(base+'/models?sub_type=chat',{headers:{'Authorization':'Bearer '+key}})
+  fetch(base+'/models?sub_type=chat&_='+Date.now(),{cache:'no-store',headers:{'Authorization':'Bearer '+key}})
   .then(function(r){ return r.text().then(function(t){
       var j=null; try{j=JSON.parse(t)}catch(e){}
       if(!r.ok) throw new Error(errText(r.status,j));
@@ -420,6 +441,7 @@ function listModels(){
 
 /* ---------- 事件 ---------- */
 loadCfg(); loadHist();
+hist.forEach(function(m){ if(m.r==='p') m.x=pickExpr(m.t); });
 
 $('btnMore').onclick=function(){
   var on=$('menu').classList.contains('on');

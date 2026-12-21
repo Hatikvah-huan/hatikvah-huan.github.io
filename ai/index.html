@@ -59,6 +59,11 @@
       <input id="fBudget" type="text" inputmode="decimal" spellcheck="false" placeholder="10">
     </label>
 
+    <label class="fld"><span>单价（元/百万 tokens，输入/输出）</span>
+      <input id="fPrice" type="text" inputmode="decimal" spellcheck="false" placeholder="1/4">
+      <div class="hint" style="margin-top:6px">余额接口读不到时，预算就按这个价乘 tokens 算。留空用 1/4。</div>
+    </label>
+
     <div class="fld"><span>说话方式</span>
       <label class="rad"><input type="radio" name="ps" value="talk" checked>
         <span><b>会说话</b>：能聊天，但语气像刚学会说话的小孩，短句、会结巴、会赌气。</span></label>
@@ -68,7 +73,7 @@
 
     <div class="notice">
       每次只带最近 10 条消息，回复上限 220 tokens。<br>
-      预算按「起始余额 − 当前余额」算，花到这个数页面自己锁死；填 0 就不管。余额本身花完，接口也会直接报错。
+      预算按「起始余额 − 当前余额」算；余额读不到时改按 tokens × 单价估。花到这个数页面自己锁死，填 0 就不管。
     </div>
 
     <div class="end">
@@ -100,6 +105,6 @@
   };
 })();
 </script>
-<script src="ai.js?v=3"></script>
+<script src="ai.js?v=4"></script>
 </body>
 </html>

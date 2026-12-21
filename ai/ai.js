@@ -202,7 +202,11 @@ function typing(on){
     row.appendChild(av); row.appendChild(b); $('msgs').appendChild(row);
     $('sub').textContent='奶濛 正在输入…'; $('sub').classList.add('typing');
     scrollEnd();
-  } else if(t){ t.remove(); $('sub').textContent=cfg.key?('AI · '+(balance!=null?('余额 ¥'+balance):'已连接')):'AI 对话'; $('sub').classList.remove('typing'); }
+  } else {
+    if(t) t.remove();
+    $('sub').textContent=cfg.key?('AI · '+(balance!=null?('余额 ¥'+balance):'已连接')):'AI 对话';
+    $('sub').classList.remove('typing');
+  }
 }
 function toast(s){ var t=$('toast'); t.textContent=s; t.classList.add('on');
   clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on')},1900); }
@@ -217,7 +221,7 @@ function stamp(){
 function errText(status,j){
   var msg=(j&&(j.message||(j.error&&j.error.message)))||'';
   if(status===401) return 'key 无效或者已经删掉了，去设置里换一个。';
-  if(status===402) return '余额不足——这正好就是额度闸门生效了。';
+  if(status===402) return '账户余额不足（402）'+(msg?('，平台原话：'+msg):'')+'。不是本页预算拦的；想先不花钱，去模型广场挑标 Free 的模型。';
   if(status===403) return '这个模型要实名认证才给用，换一个，或者去平台完成实名。';
   if(status===429) return '太快了，平台限流，等十秒再说。';
   if(status>=500) return '服务端过载了，等会儿再试。';
@@ -247,10 +251,13 @@ function send(){
   render(); busy=true; $('btnSend').disabled=true; typing(true);
 
   var body={model:cfg.model,messages:apiMsgs(),max_tokens:220,temperature:0.9};
+  var ctl=null, to=0;
+  try{ if(typeof AbortController!=='undefined'){ ctl=new AbortController(); to=setTimeout(function(){ctl.abort()},30000); } }catch(e){}
   fetch(cfg.base.replace(/\/+$/,'')+'/chat/completions',{
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
-    body:JSON.stringify(body)
+    body:JSON.stringify(body),
+    signal:ctl?ctl.signal:undefined
   }).then(function(r){
     return r.text().then(function(t){
       var j=null; try{j=JSON.parse(t)}catch(e){}
@@ -268,12 +275,14 @@ function send(){
     push({r:'p',t:t,d:s2.d,s:s2.s,x:'happy'});
     saveHist(); render(); usageText(); fetchBalance();
   }).catch(function(e){
+    if(e && e.name==='AbortError') e.message='等了 30 秒还没回，可能网卡住了';
     var s3=stamp();
     push({r:'note',t:'消息没送到：'+(e&&e.message?e.message:'网络断了'),e:1,d:s3.d,s:s3.s});
     push({r:'p',t:fallbackLine(),d:s3.d,s:s3.s,x:'sad'});
     render();
     if(e&&e.status===401) openSheet();
   }).then(function(){
+    if(to) clearTimeout(to);
     busy=false; typing(false); syncSend();
   });
 }

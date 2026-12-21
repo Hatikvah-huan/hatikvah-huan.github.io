@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>奶濛</title>
+<link rel="stylesheet" href="ai.css">
+</head>
+<body>
+
+<div id="page">
+  <header id="hd">
+    <div class="hleft"></div>
+    <div class="htitle">
+      <div class="hname">奶濛</div>
+      <div class="hsub" id="sub">AI 对话</div>
+    </div>
+    <div class="hright"><button id="btnMore" aria-label="更多">···</button></div>
+  </header>
+  <div id="body"><div id="msgs"></div></div>
+  <div id="composer">
+    <input id="inp" type="text" placeholder="说点什么…" autocomplete="off" autocapitalize="off">
+    <button id="btnSend" disabled>发送</button>
+  </div>
+</div>
+
+<div id="mask"></div>
+<div id="menu">
+  <button id="mSet">接口设置</button>
+  <button id="mClear">清空对话</button>
+  <button id="mUsed">用量</button>
+</div>
+
+<div id="sheet">
+  <div class="sh-head"><b>接口设置</b><button id="shClose">关闭</button></div>
+  <div class="sh-body">
+    <label class="fld"><span>API Key</span>
+      <input id="fKey" type="password" placeholder="sk-...（粘贴后点保存）" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="row2" style="margin:-8px 0 14px">
+      <button class="mini" id="btnEye">显示</button>
+      <span class="hint">只存在这台设备的浏览器里，页面代码和仓库里都没有它。</span>
+    </div>
+
+    <label class="fld"><span>接口地址</span>
+      <input id="fBase" type="text" spellcheck="false">
+    </label>
+
+    <div class="fld"><span>模型</span>
+      <div class="row2" style="margin:0">
+        <input id="fModel" type="text" placeholder="先拉列表，再点一个" spellcheck="false" style="flex:1">
+        <button class="mini" id="btnList">拉列表</button>
+      </div>
+      <div class="mlist" id="mlist"></div>
+      <div class="hint" style="margin-top:6px">列表里没标价格的，去模型广场看单价；小参数模型最便宜。</div>
+    </div>
+
+    <div class="fld"><span>说话方式</span>
+      <label class="rad"><input type="radio" name="ps" value="talk" checked>
+        <span><b>会说话</b>：能聊天，但语气像刚学会说话的小孩，短句、会结巴、会赌气。</span></label>
+      <label class="rad"><input type="radio" name="ps" value="mute">
+        <span><b>原味</b>：保留"它不会说话"的设定，只回「濛」和括号里的动作。</span></label>
+    </div>
+
+    <div class="notice">
+      每次只带最近 10 条消息，回复上限 220 tokens。<br>
+      额度不用在这里设：余额花完接口会直接报错，那就是你的闸门。想卡死在 10 块，就只充 10 块。
+    </div>
+
+    <div class="end">
+      <button class="mini danger" id="btnClearKey">清除 key</button>
+      <button class="mini primary" id="btnSave">保存</button>
+    </div>
+    <div class="usage" id="usageTxt"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="ai.js"></script>
+</body>
+</html>

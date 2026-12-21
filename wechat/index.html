@@ -11,19 +11,19 @@
 <div id="app">
 
   <header class="nav">
-    <button class="nav-btn" id="btnMore" aria-label="更多">
-      <svg class="solid" viewBox="0 0 24 24" width="22" height="22"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+    <button class="nav-btn nav-left" id="btnMore" aria-label="更多">
+      <svg class="solid" viewBox="0 0 24 24" width="22" height="22"><circle cx="4.8" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19.2" cy="12" r="1.75"/></svg>
     </button>
     <h1 class="nav-title" id="navTitle">微信(167)</h1>
-    <div class="nav-right">
+    <div class="nav-right" id="navRight">
       <button class="nav-btn" id="btnSearch" aria-label="搜索">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.7 15.7 20.5 20.5"/>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="10.9" cy="10.9" r="6.5"/><path d="M15.6 15.6 20.4 20.4"/>
         </svg>
       </button>
       <button class="nav-btn" id="btnAdd" aria-label="添加">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-          <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.6"/><path d="M12 8.2v7.6M8.2 12h7.6"/>
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4.4"/><path d="M12 8.4v7.2M8.4 12h7.2"/>
         </svg>
       </button>
     </div>
@@ -31,90 +31,281 @@
 
   <main class="pages">
 
-    <!-- ===== 微信 ===== -->
+    <!-- ============ 微信 ============ -->
     <section class="page active" id="page-chats">
       <div class="pinned" id="pinnedBox"></div>
       <div class="fold-bar" id="foldBar">
         <span id="foldText">折叠置顶聊天</span>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
       </div>
       <div class="list" id="chatList"></div>
     </section>
 
-    <!-- ===== 通讯录 ===== -->
+    <!-- ============ 通讯录 ============ -->
     <section class="page" id="page-contacts">
-      <div class="entry-row">
-        <div class="ent-ic ent-new"><span>👤</span></div><span class="ent-t">新的朋友</span><i class="arw"></i>
+      <div class="ct">
+        <div class="entry-row sq-row">
+          <div class="ent-sq or"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><circle cx="10.4" cy="9" r="3.2"/><path d="M4.4 19.4c0-3.1 2.7-5.1 6-5.1"/><path d="M17.6 12.6v6M14.6 15.6h6"/></svg></div>
+          <span class="ent-t">新的朋友</span>
+        </div>
+        <div class="entry-row sq-row">
+          <div class="ent-sq or2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M4.6 11.4c0-3.2 3.1-5.6 6.8-5.6s6.8 2.4 6.8 5.6-3.1 5.6-6.8 5.6c-.7 0-1.4-.1-2-.2l-3.2 1.8.7-2.7c-1.4-.9-2.3-2.3-2.3-3.9Z"/><circle cx="9" cy="11.2" r=".85" fill="#fff" stroke="none"/><circle cx="12.4" cy="11.2" r=".85" fill="#fff" stroke="none"/></svg></div>
+          <span class="ent-t">仅聊天的朋友</span>
+        </div>
+        <div class="entry-row sq-row">
+          <div class="ent-sq gr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="9" r="3"/><path d="M3.4 19.2c0-2.9 2.5-4.8 5.6-4.8s5.6 1.9 5.6 4.8"/><circle cx="16.6" cy="8.2" r="2.2"/><path d="M16 13c2.4 0 4.2 1.6 4.2 4"/></svg></div>
+          <span class="ent-t">群聊</span>
+        </div>
+        <div class="entry-row sq-row">
+          <div class="ent-sq bl"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M11.2 4.4h6.2c.9 0 1.6.7 1.6 1.6v6.2c0 .5-.2.9-.5 1.2l-6.6 6.6a1.7 1.7 0 0 1-2.4 0l-4.3-4.3a1.7 1.7 0 0 1 0-2.4l6.6-6.6c.4-.3.8-.5 1.4-.5Z"/><circle cx="16.4" cy="7.6" r="1.35" fill="#3d8bd6" stroke="none"/></svg></div>
+          <span class="ent-t">标签</span>
+        </div>
+        <div class="entry-row sq-row">
+          <div class="ent-sq bl2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5.9" y="6.6" width="8.6" height="11" rx="1.7" fill="#fff" opacity=".6" stroke="none" transform="rotate(-9 10.2 12.1)"/><rect x="9.7" y="6.6" width="8.4" height="11" rx="1.7" fill="#fff" stroke="none"/></svg></div>
+          <span class="ent-t">公众号</span>
+        </div>
+        <div class="entry-row sq-row">
+          <div class="ent-sq lb"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3.6 19.6 12 12 20.4 4.4 12z" opacity=".92"/><path d="M12 8.6 15.4 12 12 15.4 8.6 12z" fill="#59b7f0"/></svg></div>
+          <span class="ent-t">服务号</span>
+        </div>
+
+        <div class="sec-h">我的企业及企业联系人</div>
+
+        <div class="entry-row sq-row">
+          <div class="ent-sq wk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M4.6 10.6c0-2.6 2.9-4.6 6.4-4.6s6.4 2 6.4 4.6-2.9 4.6-6.4 4.6c-.6 0-1.2 0-1.8-.2l-2.8 1.6.6-2.4c-1.4-.8-2.4-2.1-2.4-3.6Z"/><path d="M18.4 13v4.6M16.1 15.3h4.6"/></svg></div>
+          <span class="ent-t">企业微信联系人</span>
+        </div>
+        <div class="entry-row sq-row">
+          <div class="ent-sq crest"><b>校</b><i class="vbadge"></i></div>
+          <span class="ent-t">校园微门户</span>
+        </div>
+        <div class="entry-row sq-row">
+          <div class="ent-sq wk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><path d="M4.6 10.6c0-2.6 2.9-4.6 6.4-4.6s6.4 2 6.4 4.6-2.9 4.6-6.4 4.6c-.6 0-1.2 0-1.8-.2l-2.8 1.6.6-2.4c-1.4-.8-2.4-2.1-2.4-3.6Z"/><path d="M9 10.4h5.4"/></svg></div>
+          <span class="ent-t">企业微信通知</span>
+        </div>
+
+        <div class="sec-h">星标朋友</div>
+        <div class="idx" id="starBox"></div>
+
+        <div class="idx" id="contactIdx"></div>
       </div>
-      <div class="entry-row">
-        <div class="ent-ic ent-group"><span>👥</span></div><span class="ent-t">仅聊天的朋友</span><i class="arw"></i>
-      </div>
-      <div class="entry-row">
-        <div class="ent-ic ent-tag"><span>🏷️</span></div><span class="ent-t">标签</span><i class="arw"></i>
-      </div>
-      <div class="entry-row">
-        <div class="ent-ic ent-off"><span>🏢</span></div><span class="ent-t">我的企业</span><i class="arw"></i>
-      </div>
-      <div class="idx" id="contactIdx"></div>
+      <div class="idxbar" id="idxBar"></div>
     </section>
 
-    <!-- ===== 发现 ===== -->
+    <!-- ============ 发现 ============ -->
     <section class="page" id="page-discover">
-      <div class="group">
+      <div class="group g1">
         <div class="entry-row" data-toast="朋友圈（待接入）">
-          <div class="ent-ic d-moments"><span>🖼️</span></div><span class="ent-t">朋友圈</span><span class="badge-dot"></span><i class="arw"></i>
+          <span class="ic f-moments">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke-width="2.3" stroke-linecap="round">
+              <path d="M12 3.4a8.6 8.6 0 0 1 8.6 8.6" stroke="#f2b705"/>
+              <path d="M20.6 12A8.6 8.6 0 0 1 12 20.6" stroke="#4a9cf0"/>
+              <path d="M12 20.6A8.6 8.6 0 0 1 3.4 12" stroke="#3fbf7f"/>
+              <path d="M3.4 12A8.6 8.6 0 0 1 12 3.4" stroke="#ef6a5c"/>
+              <circle cx="12" cy="12" r="3.1" stroke="#f2b705" stroke-width="1.7"/>
+            </svg>
+          </span>
+          <span class="ent-t tight">朋友圈</span>
+          <span class="badge inl">9</span><span class="sp"></span>
+          <span class="pre-thumb sq"><span class="rdot"></span></span>
+          <i class="arw"></i>
         </div>
       </div>
+
       <div class="group">
         <div class="entry-row" data-toast="视频号（待接入）">
-          <div class="ent-ic d-channels"><span>▶️</span></div><span class="ent-t">视频号</span><i class="arw"></i>
+          <span class="ic f-channels">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#f0a33c" stroke-width="1.75" stroke-linecap="round">
+              <path d="M4.3 12c0-2.5 1.5-4.2 3.5-4.2 2.3 0 3.2 2.1 4.2 4.2s1.9 4.2 4.2 4.2c2 0 3.5-1.7 3.5-4.2s-1.5-4.2-3.5-4.2c-2.3 0-3.2 2.1-4.2 4.2S9.8 16.2 7.8 16.2c-2 0-3.5-1.7-3.5-4.2Z"/>
+            </svg>
+          </span>
+          <span class="ent-t">视频号</span>
+          <span class="pre"><span class="pre-thumb sm"><i class="play"></i></span><span class="pre-txt">李老师</span></span>
+          <i class="arw"></i>
         </div>
         <div class="entry-row" data-toast="直播（待接入）">
-          <div class="ent-ic d-live"><span>📡</span></div><span class="ent-t">直播</span><i class="arw"></i>
+          <span class="ic f-live">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none">
+              <circle cx="12" cy="12" r="9.1" stroke="#f0744f" stroke-width="1.5"/>
+              <circle cx="12" cy="12" r="4.4" stroke="#ee5a4a" stroke-width="1.5"/>
+              <circle cx="12" cy="12" r="1.5" fill="#ee5a4a"/>
+            </svg>
+          </span>
+          <span class="ent-t">直播</span>
+          <span class="pre"><span class="pre-txt">用AI做PPT</span><span class="pre-thumb rnd"><span class="rdot"></span></span></span>
+          <i class="arw"></i>
         </div>
       </div>
+
       <div class="group">
         <div class="entry-row" data-toast="扫一扫（待接入）">
-          <div class="ent-ic d-scan"><span>⛶</span></div><span class="ent-t">扫一扫</span><i class="arw"></i>
+          <span class="ic f-scan">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#4a9cf0" stroke-width="1.85" stroke-linecap="round">
+              <path d="M4 8.6V5.8A1.8 1.8 0 0 1 5.8 4h2.8"/><path d="M15.4 4h2.8A1.8 1.8 0 0 1 20 5.8v2.8"/>
+              <path d="M20 15.4v2.8a1.8 1.8 0 0 1-1.8 1.8h-2.8"/><path d="M8.6 20H5.8A1.8 1.8 0 0 1 4 18.2v-2.8"/>
+              <path d="M3.8 12h16.4" stroke-width="2.2"/>
+            </svg>
+          </span>
+          <span class="ent-t">扫一扫</span><i class="arw"></i>
         </div>
         <div class="entry-row" data-toast="听一听（待接入）">
-          <div class="ent-ic d-listen"><span>🎧</span></div><span class="ent-t">听一听</span><i class="arw"></i>
+          <span class="ic f-listen">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#e35d4f" stroke-width="1.8" stroke-linecap="round">
+              <path d="M10.4 16.4V7.1l6.6-1.5v9.3"/>
+              <ellipse cx="8.5" cy="17.1" rx="2.1" ry="1.7"/>
+              <ellipse cx="15.1" cy="15.7" rx="2.1" ry="1.7"/>
+            </svg>
+          </span>
+          <span class="ent-t">听一听</span><i class="arw"></i>
         </div>
       </div>
+
       <div class="group">
+        <div class="entry-row" data-toast="看一看（待接入）">
+          <span class="ic f-look">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#f2b705" stroke-width="1.7" stroke-linejoin="round">
+              <path d="M12 3.5 20.2 7.8v8.4L12 20.5 3.8 16.2V7.8z"/>
+              <path d="M12 8.3l4.1 2.3v4.2L12 17.1l-4.1-2.3v-4.2z"/>
+            </svg>
+          </span>
+          <span class="ent-t">看一看</span><i class="arw"></i>
+        </div>
         <div class="entry-row" data-toast="搜一搜（待接入）">
-          <div class="ent-ic d-search"><span>🔍</span></div><span class="ent-t">搜一搜</span><i class="arw"></i>
+          <span class="ic f-search">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#e8635b" stroke-width="2.1" stroke-linecap="round">
+              <path d="M12 3.8v16.4M4.9 7.9l14.2 8.2M19.1 7.9L4.9 16.1"/>
+            </svg>
+          </span>
+          <span class="ent-t">搜一搜</span><i class="arw"></i>
         </div>
       </div>
+
+      <div class="group">
+        <div class="entry-row" data-toast="附近的人（待接入）">
+          <span class="ic f-nearby">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#4a9cf0" stroke-width="1.75" stroke-linecap="round">
+              <circle cx="9.4" cy="8.4" r="3.1"/><path d="M3.6 19.6c0-3.2 2.6-5.2 5.8-5.2s5.8 2 5.8 5.2"/>
+              <circle cx="17.3" cy="9.5" r="2.4"/><path d="M16 14.8c2.5 0 4.4 1.7 4.4 4.2"/>
+            </svg>
+          </span>
+          <span class="ent-t">附近的人</span><i class="arw"></i>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="entry-row" data-toast="游戏（待接入）">
+          <span class="ic f-game">
+            <svg viewBox="0 0 24 24" width="25" height="25">
+              <path d="M12 2.6 21.4 12 12 21.4 2.6 12z" fill="#fff"/>
+              <path d="M12 2.6 21.4 12H12z" fill="#f2b705"/>
+              <path d="M21.4 12 12 21.4V12z" fill="#ee5a4a"/>
+              <path d="M12 21.4 2.6 12H12z" fill="#4a9cf0"/>
+              <path d="M2.6 12 12 2.6V12z" fill="#3fc47f"/>
+              <path d="M12 2.6 21.4 12 12 21.4 2.6 12z" fill="none" stroke="#fff" stroke-width="1.1"/>
+            </svg>
+          </span>
+          <span class="ent-t">游戏</span>
+          <span class="pre"><span class="pre-txt">朋友最新默契时刻</span><span class="pre-thumb sq"><span class="rdot"></span></span></span>
+          <i class="arw"></i>
+        </div>
+      </div>
+
       <div class="group">
         <div class="entry-row" data-toast="小程序（待接入）">
-          <div class="ent-ic d-mini"><span>▦</span></div><span class="ent-t">小程序</span><i class="arw"></i>
+          <span class="ic f-mini">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#7b8cf0" stroke-width="1.8" stroke-linecap="round">
+              <path d="M16.2 8.7c0-2.2-1.9-3.9-4.2-3.9s-4.2 1.6-4.2 3.6c0 4.3 8.4 2.4 8.4 6.7 0 2-1.9 3.6-4.2 3.6s-4.2-1.6-4.2-3.7"/>
+            </svg>
+          </span>
+          <span class="ent-t">小程序</span><i class="arw"></i>
         </div>
       </div>
     </section>
 
-    <!-- ===== 我 ===== -->
+    <!-- ============ 我 ============ -->
     <section class="page" id="page-me">
       <div class="me-card">
-        <div class="avatar lg" style="--a:#5b8def;--b:#8eb7ff">我</div>
+        <div class="avatar lg" style="--a:#5b8def;--b:#8eb7ff">H</div>
         <div class="me-info">
           <div class="me-name">Hatikvah</div>
           <div class="me-id">微信号：hatikvah_huan</div>
-          <div class="me-id">+ 状态</div>
         </div>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="chev"><path d="M9 5l7 7-7 7"/></svg>
+        <span class="pill">＋ 状态</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="chev"><path d="M9 5l7 7-7 7"/></svg>
       </div>
+
       <div class="group">
-        <div class="entry-row" data-toast="服务（待接入）"><div class="ent-ic m-pay"><span>💳</span></div><span class="ent-t">服务</span><i class="arw"></i></div>
+        <div class="entry-row" data-toast="服务（待接入）">
+          <span class="ic m-svc">
+            <svg viewBox="0 0 24 24" width="25" height="25"><circle cx="12" cy="12" r="9.1" fill="#07c160"/><path d="M7.9 12.5l2.8 2.7 5.4-5.6" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="ent-t">服务</span><i class="arw"></i>
+        </div>
       </div>
+
       <div class="group">
-        <div class="entry-row" data-toast="收藏（待接入）"><div class="ent-ic m-fav"><span>⭐</span></div><span class="ent-t">收藏</span><i class="arw"></i></div>
-        <div class="entry-row" data-toast="朋友圈（待接入）"><div class="ent-ic m-moments"><span>🖼️</span></div><span class="ent-t">朋友圈</span><i class="arw"></i></div>
-        <div class="entry-row" data-toast="卡包（待接入）"><div class="ent-ic m-card"><span>🎟️</span></div><span class="ent-t">卡包</span><i class="arw"></i></div>
-        <div class="entry-row" data-toast="表情（待接入）"><div class="ent-ic m-emoji"><span>😊</span></div><span class="ent-t">表情</span><i class="arw"></i></div>
+        <div class="entry-row" data-toast="收藏（待接入）">
+          <span class="ic m-fav">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke-width="1.65" stroke-linejoin="round">
+              <path d="M12 3.4l7.7 4.3v8.6L12 20.6 4.3 16.3V7.7z" stroke="#e39a2b"/>
+              <path d="M4.3 7.7L12 11.9l7.7-4.2M12 11.9v8.7" stroke="#5b9bd5"/>
+            </svg>
+          </span>
+          <span class="ent-t">收藏</span><i class="arw"></i>
+        </div>
+        <div class="entry-row" data-toast="朋友圈（待接入）">
+          <span class="ic m-moments">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#4a9cf0" stroke-width="1.7" stroke-linejoin="round">
+              <rect x="3.3" y="4.7" width="17.4" height="14.6" rx="2.5"/>
+              <circle cx="8.5" cy="9.7" r="1.4"/>
+              <path d="M4.6 17.3l4.9-4.8 3.3 3.3 2.6-2.5 3.7 3.7"/>
+            </svg>
+          </span>
+          <span class="ent-t">朋友圈</span><i class="arw"></i>
+        </div>
+        <div class="entry-row" data-toast="作品（待接入）">
+          <span class="ic m-works">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#5aa9f0" stroke-width="1.65" stroke-linejoin="round">
+              <rect x="8.1" y="3.5" width="12.4" height="12.4" rx="2.2"/>
+              <path d="M16.6 16.4v1.9a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2V9.6a2.2 2.2 0 0 1 2.2-2.2h1.9"/>
+            </svg>
+          </span>
+          <span class="ent-t">作品</span><i class="arw"></i>
+        </div>
+        <div class="entry-row" data-toast="小店与卡包（待接入）">
+          <span class="ic m-shop">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#f0654f" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M4.6 9.2V6.6c0-.9.7-1.6 1.6-1.6h11.6c.9 0 1.6.7 1.6 1.6v2.6"/>
+              <path d="M3.2 9.2c0 1.5 1.2 2.7 2.7 2.7s2.7-1.2 2.7-2.7c0 1.5 1.2 2.7 2.7 2.7s2.7-1.2 2.7-2.7c0 1.5 1.2 2.7 2.7 2.7s2.7-1.2 2.7-2.7"/>
+              <path d="M5.4 11.9v6.2c0 .9.7 1.6 1.6 1.6h10c.9 0 1.6-.7 1.6-1.6v-6.2"/>
+            </svg>
+          </span>
+          <span class="ent-t">小店与卡包</span>
+          <span class="pre"><span class="pre-txt two">[62人复购]新升级<br>哑光双眼皮贴</span><span class="rdot solo"></span></span>
+          <i class="arw"></i>
+        </div>
+        <div class="entry-row" data-toast="表情（待接入）">
+          <span class="ic m-emoji">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#f2b705" stroke-width="1.7" stroke-linecap="round">
+              <circle cx="12" cy="12" r="8.9"/>
+              <circle cx="8.9" cy="10" r=".95" fill="#f2b705" stroke="none"/><circle cx="15.1" cy="10" r=".95" fill="#f2b705" stroke="none"/>
+              <path d="M8.4 14.2c.9 1.5 2.1 2.2 3.6 2.2s2.7-.7 3.6-2.2"/>
+            </svg>
+          </span>
+          <span class="ent-t">表情</span><i class="arw"></i>
+        </div>
       </div>
+
       <div class="group">
-        <div class="entry-row" data-toast="设置（待接入）"><div class="ent-ic m-set"><span>⚙️</span></div><span class="ent-t">设置</span><i class="arw"></i></div>
+        <div class="entry-row" data-toast="设置（待接入）">
+          <span class="ic m-set">
+            <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#5aa9f0" stroke-width="1.65" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 3.2l1.6 2.1 2.6-.5.4 2.6 2.4 1.1-1.1 2.4 1.5 2.1-2 1.6-.2 2.6-2.6-.2-1.9 1.8-1.8-1.9-2.6.2-.2-2.6-2-1.6 1.5-2.1L4.4 8.3 6.8 7.2l.4-2.6 2.6.5z"/>
+            </svg>
+          </span>
+          <span class="ent-t">设置</span><i class="arw"></i>
+        </div>
       </div>
     </section>
 
@@ -123,11 +314,14 @@
   <nav class="tabbar" id="tabbar">
     <button class="tab active" data-page="chats">
       <svg class="solid" viewBox="0 0 28 28"><path d="M10.6 5.2C5.9 5.2 2.2 8.4 2.2 12.3c0 2.2 1.2 4.2 3.1 5.5l-.8 2.9 3.2-1.7c.9.3 1.9.4 2.9.4h.6a6.6 6.6 0 0 1-.2-1.6c0-3.8 3.7-6.9 8.3-6.9h.7c-.9-3.2-4.3-5.7-8.4-5.7Z"/><path d="M26 18.1c0-3.2-3.1-5.8-6.9-5.8s-6.9 2.6-6.9 5.8 3.1 5.8 6.9 5.8c.8 0 1.6-.1 2.3-.3l2.6 1.4-.7-2.4c1.6-1.1 2.7-2.7 2.7-4.5Z"/></svg>
-      <span class="badge" id="tabBadge">2</span>
+      <span class="badge dots" id="tabBadge">···</span>
       <em>微信</em>
     </button>
     <button class="tab" data-page="contacts">
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="9" r="3.6"/><path d="M3.6 22c0-3.6 3.1-5.6 6.9-5.6s6.9 2 6.9 5.6"/><path d="M20 7.2h4.4M20 12h4.4M20 16.8h4.4"/></svg>
+      <svg class="dbl" viewBox="0 0 28 28">
+        <g class="o" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="9" r="3.6"/><path d="M3.6 22c0-3.6 3.1-5.6 6.9-5.6s6.9 2 6.9 5.6"/><path d="M20 7.2h4.4M20 12h4.4M20 16.8h4.4"/></g>
+        <g class="f"><circle cx="10.5" cy="9" r="3.9"/><path d="M3.3 22.4c0-3.9 3.2-6.1 7.2-6.1s7.2 2.2 7.2 6.1z"/><rect x="19.3" y="6.5" width="5.6" height="1.9" rx=".95"/><rect x="19.3" y="11.3" width="5.6" height="1.9" rx=".95"/><rect x="19.3" y="16.1" width="5.6" height="1.9" rx=".95"/></g>
+      </svg>
       <em>通讯录</em>
     </button>
     <button class="tab" data-page="discover">
@@ -136,7 +330,10 @@
       <em>发现</em>
     </button>
     <button class="tab" data-page="me">
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="14" cy="9.4" r="4"/><path d="M5.6 23.2c.6-4.2 4.1-6.6 8.4-6.6s7.8 2.4 8.4 6.6"/></svg>
+      <svg class="dbl" viewBox="0 0 28 28">
+        <g class="o" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="14" cy="9.4" r="4"/><path d="M5.6 23.2c.6-4.2 4.1-6.6 8.4-6.6s7.8 2.4 8.4 6.6"/></g>
+        <g class="f"><circle cx="14" cy="9.2" r="4.4"/><path d="M4.8 23.6c0-4.7 4-7.6 9.2-7.6s9.2 2.9 9.2 7.6z"/></g>
+      </svg>
       <em>我</em>
     </button>
   </nav>

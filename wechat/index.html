@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ededed">
+<title>微信</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+
+  <header class="nav">
+    <button class="nav-btn" id="btnMore" aria-label="更多">
+      <svg class="solid" viewBox="0 0 24 24" width="22" height="22"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+    </button>
+    <h1 class="nav-title" id="navTitle">微信(167)</h1>
+    <div class="nav-right">
+      <button class="nav-btn" id="btnSearch" aria-label="搜索">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.7 15.7 20.5 20.5"/>
+        </svg>
+      </button>
+      <button class="nav-btn" id="btnAdd" aria-label="添加">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.6"/><path d="M12 8.2v7.6M8.2 12h7.6"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="pages">
+
+    <!-- ===== 微信 ===== -->
+    <section class="page active" id="page-chats">
+      <div class="pinned" id="pinnedBox"></div>
+      <div class="fold-bar" id="foldBar">
+        <span id="foldText">折叠置顶聊天</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
+      </div>
+      <div class="list" id="chatList"></div>
+    </section>
+
+    <!-- ===== 通讯录 ===== -->
+    <section class="page" id="page-contacts">
+      <div class="entry-row">
+        <div class="ent-ic ent-new"><span>👤</span></div><span class="ent-t">新的朋友</span><i class="arw"></i>
+      </div>
+      <div class="entry-row">
+        <div class="ent-ic ent-group"><span>👥</span></div><span class="ent-t">仅聊天的朋友</span><i class="arw"></i>
+      </div>
+      <div class="entry-row">
+        <div class="ent-ic ent-tag"><span>🏷️</span></div><span class="ent-t">标签</span><i class="arw"></i>
+      </div>
+      <div class="entry-row">
+        <div class="ent-ic ent-off"><span>🏢</span></div><span class="ent-t">我的企业</span><i class="arw"></i>
+      </div>
+      <div class="idx" id="contactIdx"></div>
+    </section>
+
+    <!-- ===== 发现 ===== -->
+    <section class="page" id="page-discover">
+      <div class="group">
+        <div class="entry-row" data-toast="朋友圈（待接入）">
+          <div class="ent-ic d-moments"><span>🖼️</span></div><span class="ent-t">朋友圈</span><span class="badge-dot"></span><i class="arw"></i>
+        </div>
+      </div>
+      <div class="group">
+        <div class="entry-row" data-toast="视频号（待接入）">
+          <div class="ent-ic d-channels"><span>▶️</span></div><span class="ent-t">视频号</span><i class="arw"></i>
+        </div>
+        <div class="entry-row" data-toast="直播（待接入）">
+          <div class="ent-ic d-live"><span>📡</span></div><span class="ent-t">直播</span><i class="arw"></i>
+        </div>
+      </div>
+      <div class="group">
+        <div class="entry-row" data-toast="扫一扫（待接入）">
+          <div class="ent-ic d-scan"><span>⛶</span></div><span class="ent-t">扫一扫</span><i class="arw"></i>
+        </div>
+        <div class="entry-row" data-toast="听一听（待接入）">
+          <div class="ent-ic d-listen"><span>🎧</span></div><span class="ent-t">听一听</span><i class="arw"></i>
+        </div>
+      </div>
+      <div class="group">
+        <div class="entry-row" data-toast="搜一搜（待接入）">
+          <div class="ent-ic d-search"><span>🔍</span></div><span class="ent-t">搜一搜</span><i class="arw"></i>
+        </div>
+      </div>
+      <div class="group">
+        <div class="entry-row" data-toast="小程序（待接入）">
+          <div class="ent-ic d-mini"><span>▦</span></div><span class="ent-t">小程序</span><i class="arw"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 我 ===== -->
+    <section class="page" id="page-me">
+      <div class="me-card">
+        <div class="avatar lg" style="--a:#5b8def;--b:#8eb7ff">我</div>
+        <div class="me-info">
+          <div class="me-name">Hatikvah</div>
+          <div class="me-id">微信号：hatikvah_huan</div>
+          <div class="me-id">+ 状态</div>
+        </div>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="chev"><path d="M9 5l7 7-7 7"/></svg>
+      </div>
+      <div class="group">
+        <div class="entry-row" data-toast="服务（待接入）"><div class="ent-ic m-pay"><span>💳</span></div><span class="ent-t">服务</span><i class="arw"></i></div>
+      </div>
+      <div class="group">
+        <div class="entry-row" data-toast="收藏（待接入）"><div class="ent-ic m-fav"><span>⭐</span></div><span class="ent-t">收藏</span><i class="arw"></i></div>
+        <div class="entry-row" data-toast="朋友圈（待接入）"><div class="ent-ic m-moments"><span>🖼️</span></div><span class="ent-t">朋友圈</span><i class="arw"></i></div>
+        <div class="entry-row" data-toast="卡包（待接入）"><div class="ent-ic m-card"><span>🎟️</span></div><span class="ent-t">卡包</span><i class="arw"></i></div>
+        <div class="entry-row" data-toast="表情（待接入）"><div class="ent-ic m-emoji"><span>😊</span></div><span class="ent-t">表情</span><i class="arw"></i></div>
+      </div>
+      <div class="group">
+        <div class="entry-row" data-toast="设置（待接入）"><div class="ent-ic m-set"><span>⚙️</span></div><span class="ent-t">设置</span><i class="arw"></i></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-page="chats">
+      <svg class="solid" viewBox="0 0 28 28"><path d="M10.6 5.2C5.9 5.2 2.2 8.4 2.2 12.3c0 2.2 1.2 4.2 3.1 5.5l-.8 2.9 3.2-1.7c.9.3 1.9.4 2.9.4h.6a6.6 6.6 0 0 1-.2-1.6c0-3.8 3.7-6.9 8.3-6.9h.7c-.9-3.2-4.3-5.7-8.4-5.7Z"/><path d="M26 18.1c0-3.2-3.1-5.8-6.9-5.8s-6.9 2.6-6.9 5.8 3.1 5.8 6.9 5.8c.8 0 1.6-.1 2.3-.3l2.6 1.4-.7-2.4c1.6-1.1 2.7-2.7 2.7-4.5Z"/></svg>
+      <span class="badge" id="tabBadge">2</span>
+      <em>微信</em>
+    </button>
+    <button class="tab" data-page="contacts">
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="9" r="3.6"/><path d="M3.6 22c0-3.6 3.1-5.6 6.9-5.6s6.9 2 6.9 5.6"/><path d="M20 7.2h4.4M20 12h4.4M20 16.8h4.4"/></svg>
+      <em>通讯录</em>
+    </button>
+    <button class="tab" data-page="discover">
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="14" cy="14" r="10"/><path class="nd" d="M17.8 10.2 15.9 15.9 10.2 17.8 12.1 12.1Z"/></svg>
+      <span class="badge" id="discBadge">9</span>
+      <em>发现</em>
+    </button>
+    <button class="tab" data-page="me">
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="14" cy="9.4" r="4"/><path d="M5.6 23.2c.6-4.2 4.1-6.6 8.4-6.6s7.8 2.4 8.4 6.6"/></svg>
+      <em>我</em>
+    </button>
+  </nav>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 var CFG_KEY='naimeng_ai_cfg', HIST_KEY='naimeng_ai_hist', SAVE_KEY='naimeng_v2';
-var cfg={key:'',base:'https://api.siliconflow.cn/v1',model:'',persona:'talk'};
+var cfg={key:'',base:'https://api.siliconflow.cn/v1',model:'',persona:'talk',budget:10,baseBal:null};
 var hist=[], busy=false, usage={p:0,c:0}, balance=null;
 
 function $(id){return document.getElementById(id)}
@@ -7,6 +7,7 @@ function esc(s){return String(s==null?'':s)}
 function loadCfg(){
   try{var r=JSON.parse(localStorage.getItem(CFG_KEY)||'null'); if(r&&typeof r==='object'){
     cfg.key=r.key||''; cfg.base=r.base||cfg.base; cfg.model=r.model||''; cfg.persona=r.persona||'talk';
+    cfg.budget=(r.budget==null?10:+r.budget); cfg.baseBal=(r.baseBal==null?null:+r.baseBal);
   }}catch(e){}
 }
 function saveCfg(){try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg))}catch(e){}}
@@ -16,6 +17,15 @@ function loadHist(){
 }
 function saveHist(){
   try{localStorage.setItem(HIST_KEY,JSON.stringify({m:hist.slice(-120),u:usage,b:balance}))}catch(e){}
+}
+function spent(){
+  if(cfg.baseBal==null||balance==null) return null;
+  var d=cfg.baseBal-parseFloat(balance);
+  return d>0?d:0;
+}
+function budgetFull(){
+  var s=spent();
+  return cfg.budget>0 && s!=null && s>=cfg.budget;
 }
 
 /* ---------- 宠物 ---------- */
@@ -225,6 +235,12 @@ function send(){
   var v=$('inp').value.trim(); if(!v) return;
   if(!cfg.key){ openSheet(); toast('先接上 AI 再说话'); return; }
   if(!cfg.model){ openSheet(); toast('先选一个模型'); return; }
+  if(budgetFull()){
+    var s0=stamp();
+    toast('本页预算 ¥'+cfg.budget+' 已经花完');
+    push({r:'note',t:'本页预算 ¥'+cfg.budget+' 用完了（按起始余额减当前余额算）。要接着聊，去右上角 ··· 把预算调大。',e:1,d:s0.d,s:s0.s});
+    render(); return;
+  }
   var st=stamp();
   push({r:'u',t:v,d:st.d,s:st.s});
   $('inp').value=''; $('inp').style.height='38px';
@@ -250,7 +266,7 @@ function send(){
     if(j.usage){ usage.p+=(j.usage.prompt_tokens||0); usage.c+=(j.usage.completion_tokens||0); }
     var s2=stamp();
     push({r:'p',t:t,d:s2.d,s:s2.s,x:'happy'});
-    saveHist(); render(); usageText();
+    saveHist(); render(); usageText(); fetchBalance();
   }).catch(function(e){
     var s3=stamp();
     push({r:'note',t:'消息没送到：'+(e&&e.message?e.message:'网络断了'),e:1,d:s3.d,s:s3.s});
@@ -269,8 +285,10 @@ function usageText(){
   var u=$('usageTxt');
   if(!u) return;
   var total=usage.p+usage.c;
+  var sp=spent();
   u.textContent='本次累计：输入 '+usage.p+' / 输出 '+usage.c+' tokens（共 '+total+'）。'
-    +(balance!=null?('当前余额 ¥'+balance+'。'):'');
+    +(balance!=null?('当前余额 ¥'+balance+'。'):'')
+    +'已花 '+(sp==null?'—':('¥'+sp.toFixed(3)))+' / 预算 '+(cfg.budget>0?('¥'+cfg.budget):'不限')+'。';
 }
 
 /* ---------- 余额 ---------- */
@@ -282,13 +300,14 @@ function fetchBalance(){
       if(!j) return;
       var d=j.data||j;
       var b=d.totalBalance!=null?d.totalBalance:(d.balance!=null?d.balance:(d.total_balance!=null?d.total_balance:null));
-      if(b!=null){ balance=b; saveHist(); }
+      if(b!=null){ balance=b; if(cfg.baseBal==null){ cfg.baseBal=parseFloat(b); saveCfg(); } saveHist(); }
     }).catch(function(){});
 }
 
 /* ---------- 设置面板 ---------- */
 function openSheet(){
   $('fKey').value=cfg.key; $('fBase').value=cfg.base; $('fModel').value=cfg.model;
+  $('fBudget').value=(cfg.budget>0?cfg.budget:0);
   var rs=document.querySelectorAll('input[name=ps]');
   for(var i=0;i<rs.length;i++) rs[i].checked=(rs[i].value===cfg.persona);
   $('mlist').classList.remove('on'); $('mlist').innerHTML='';
@@ -299,7 +318,11 @@ function closeSheet(){ $('sheet').classList.remove('on');
   if(!$('menu').classList.contains('on')) $('mask').classList.remove('on'); }
 
 function applySave(){
+  var oldKey=cfg.key;
   cfg.key=$('fKey').value.trim();
+  var bv=parseFloat($('fBudget').value);
+  cfg.budget=(isNaN(bv)||bv<0)?0:bv;
+  if(cfg.key!==oldKey){ cfg.baseBal=null; }
   cfg.base=($('fBase').value.trim()||'https://api.siliconflow.cn/v1');
   cfg.model=$('fModel').value.trim();
   var rs=document.querySelectorAll('input[name=ps]');

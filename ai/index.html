@@ -55,6 +55,10 @@
       <div class="hint" style="margin-top:6px">列表里没标价格的，去模型广场看单价；小参数模型最便宜。</div>
     </div>
 
+    <label class="fld"><span>本页预算（元，填 0 = 不限）</span>
+      <input id="fBudget" type="text" inputmode="decimal" spellcheck="false" placeholder="10">
+    </label>
+
     <div class="fld"><span>说话方式</span>
       <label class="rad"><input type="radio" name="ps" value="talk" checked>
         <span><b>会说话</b>：能聊天，但语气像刚学会说话的小孩，短句、会结巴、会赌气。</span></label>
@@ -64,7 +68,7 @@
 
     <div class="notice">
       每次只带最近 10 条消息，回复上限 220 tokens。<br>
-      额度不用在这里设：余额花完接口会直接报错，那就是你的闸门。想卡死在 10 块，就只充 10 块。
+      预算按「起始余额 − 当前余额」算，花到这个数页面自己锁死；填 0 就不管。余额本身花完，接口也会直接报错。
     </div>
 
     <div class="end">

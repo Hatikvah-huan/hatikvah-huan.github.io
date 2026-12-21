@@ -1,6 +1,6 @@
 var CFG_KEY='naimeng_ai_cfg', HIST_KEY='naimeng_ai_hist', SAVE_KEY='naimeng_v2';
 var cfg={key:'',base:'https://api.siliconflow.cn/v1',model:'',persona:'talk',budget:10,baseBal:null};
-var hist=[], busy=false, usage={p:0,c:0}, balance=null;
+var hist=[], busy=false, usage={p:0,c:0}, balance=null, balErr='';
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s)}
@@ -124,6 +124,7 @@ var P_TALK=[
 '你有身体：会饿、会困、会冷、会想被摸头、左耳被碰会躲。回答里可以带一点点动作，用括号，一次最多一句。',
 '你不知道自己只能活七天，也不要提这件事；如果有人问，你就把话题岔到吃的上面。',
 '爱吃妙脆角。怕黑。喜欢被摸头。不喜欢被关起来。',
+'你偶尔会先从鼻子里哼一声「濛」再往下说（像个改不掉的口头禅），但绝不能只用「濛」加括号代替回答——那是你还不会说话的时候。',
 '绝不使用书面语、不列条目、不解释设定、不用表情符号、不说教。'
 ].join('\n');
 
@@ -227,6 +228,12 @@ function errText(status,j){
   if(status>=500) return '服务端过载了，等会儿再试。';
   return '请求失败（'+status+'）'+(msg?('：'+msg):'');
 }
+function pickExpr(t){
+  t=String(t||'');
+  if(/怕|耷|低着|不敢|难过|呜|哭|对不起|走了|离开|冷|疼|饿/.test(t)) return 'sad';
+  if(/蹦|摇|蹭|笑|开心|喜欢|！|好呀|嗯！/.test(t)) return 'happy';
+  return 'idle';
+}
 function fallbackLine(){
   if(cfg.persona==='mute') return '濛（它把脑袋歪过去，好像没听懂，又把碗推了推。）';
   var box=['……你刚才说什么？','（它眨了两下眼睛，好像被你打断了什么。）',
@@ -272,7 +279,7 @@ function send(){
     if(cfg.persona==='mute' && !/^濛/.test(t)) t='濛（'+t.replace(/^[（(]|[）)]$/g,'')+'）';
     if(j.usage){ usage.p+=(j.usage.prompt_tokens||0); usage.c+=(j.usage.completion_tokens||0); }
     var s2=stamp();
-    push({r:'p',t:t,d:s2.d,s:s2.s,x:'happy'});
+    push({r:'p',t:t,d:s2.d,s:s2.s,x:pickExpr(t)});
     saveHist(); render(); usageText(); fetchBalance();
   }).catch(function(e){
     if(e && e.name==='AbortError') e.message='等了 30 秒还没回，可能网卡住了';
@@ -296,7 +303,7 @@ function usageText(){
   var total=usage.p+usage.c;
   var sp=spent();
   u.textContent='本次累计：输入 '+usage.p+' / 输出 '+usage.c+' tokens（共 '+total+'）。'
-    +(balance!=null?('当前余额 ¥'+balance+'。'):'')
+    +(balance!=null?('当前余额 ¥'+balance+'。'):(cfg.key?('余额取不到'+(balErr?('：'+balErr):'')+'，预算闸门暂时没用。'):''))
     +'已花 '+(sp==null?'—':('¥'+sp.toFixed(3)))+' / 预算 '+(cfg.budget>0?('¥'+cfg.budget):'不限')+'。';
 }
 
@@ -304,13 +311,17 @@ function usageText(){
 function fetchBalance(){
   if(!cfg.key){ balance=null; return Promise.resolve(); }
   return fetch(cfg.base.replace(/\/+$/,'')+'/user/info',{headers:{'Authorization':'Bearer '+cfg.key}})
-    .then(function(r){ return r.ok? r.json():null })
+    .then(function(r){
+      if(!r.ok){ balErr='HTTP '+r.status; usageText(); return null; }
+      return r.json();
+    })
     .then(function(j){
       if(!j) return;
       var d=j.data||j;
       var b=d.totalBalance!=null?d.totalBalance:(d.balance!=null?d.balance:(d.total_balance!=null?d.total_balance:null));
-      if(b!=null){ balance=b; if(cfg.baseBal==null){ cfg.baseBal=parseFloat(b); saveCfg(); } saveHist(); }
-    }).catch(function(){});
+      if(b!=null){ balErr=''; balance=b; if(cfg.baseBal==null){ cfg.baseBal=parseFloat(b); saveCfg(); } saveHist(); usageText(); }
+      else balErr='返回里没有余额字段';
+    }).catch(function(e){ balErr=(e&&e.message)?'请求被挡（'+(/Failed to fetch|NetworkError/i.test(e.message)?'跨域或网络':'其他')+'）':'失败'; usageText(); });
 }
 
 /* ---------- 设置面板 ---------- */

@@ -81,6 +81,25 @@
 
 <div id="toast"></div>
 
-<script src="ai.js"></script>
+<script>
+/* 兜底：脚本一旦出错，直接把错误显示在最下方，别白屏 */
+(function(){
+  function paint(msg){
+    var box=document.body;
+    if(!box){ setTimeout(function(){paint(msg)},60); return; }
+    var d=document.getElementById('diag');
+    if(!d){ d=document.createElement('div'); d.id='diag'; box.appendChild(d); }
+    d.textContent=msg;
+    d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:999;background:#FFF3F2;color:#C0392B;'
+      +'font:12px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;'
+      +'padding:7px 11px;border-top:1px solid #F2C6C0;white-space:pre-wrap;word-break:break-all';
+  }
+  window.onerror=function(m,src,line,col){
+    paint('脚本出错：'+(m||'未知')+'（第'+(line||'?')+'行）\n刷新一下试试；还这样就把这行字截给我。');
+    return false;
+  };
+})();
+</script>
+<script src="ai.js?v=3"></script>
 </body>
 </html>

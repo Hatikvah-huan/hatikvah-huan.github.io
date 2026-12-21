@@ -1,3 +1,4 @@
+var VER='v3';
 var CFG_KEY='naimeng_ai_cfg', HIST_KEY='naimeng_ai_hist', SAVE_KEY='naimeng_v2';
 var cfg={key:'',base:'https://api.siliconflow.cn/v1',model:'',persona:'talk',budget:10,baseBal:null};
 var hist=[], busy=false, usage={p:0,c:0}, balance=null, balErr='';
@@ -302,7 +303,7 @@ function usageText(){
   if(!u) return;
   var total=usage.p+usage.c;
   var sp=spent();
-  u.textContent='本次累计：输入 '+usage.p+' / 输出 '+usage.c+' tokens（共 '+total+'）。'
+  u.textContent=VER+' · 本次累计：输入 '+usage.p+' / 输出 '+usage.c+' tokens（共 '+total+'）。'
     +(balance!=null?('当前余额 ¥'+balance+'。'):(cfg.key?('余额取不到'+(balErr?('：'+balErr):'')+'，预算闸门暂时没用。'):''))
     +'已花 '+(sp==null?'—':('¥'+sp.toFixed(3)))+' / 预算 '+(cfg.budget>0?('¥'+cfg.budget):'不限')+'。';
 }
@@ -353,6 +354,34 @@ function applySave(){
   $('sub').textContent=cfg.key?'AI · 已连接':'AI 对话';
   if(cfg.key){ fetchBalance().then(function(){ usageText(); if(balance!=null) $('sub').textContent='AI · 余额 ¥'+balance; }); }
   toast(cfg.key?'存好了':'设置已保存');
+}
+
+function exportHist(){
+  if(!hist.length){ toast('还没有对话'); return; }
+  var lines=[];
+  hist.forEach(function(m){
+    if(m.r==='note'){ lines.push('· '+m.t); return; }
+    lines.push((m.r==='u'?'我：':'奶濛：')+m.t);
+  });
+  var txt='奶濛 · AI 对话记录\n'+new Date().toLocaleString()+'\n\n'+lines.join('\n')
+    +'\n\n[用量] 输入 '+usage.p+' / 输出 '+usage.c+' tokens'
+    +(balance!=null?('  余额 ¥'+balance):'');
+  try{
+    var blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='奶濛对话.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode)a.parentNode.removeChild(a); },1500);
+    toast('已导出：奶濛对话.txt');
+  }catch(e){
+    var ta=document.createElement('textarea');
+    ta.value=txt;
+    ta.style.cssText='position:fixed;left:4%;top:12%;width:92%;height:64%;z-index:999;'
+      +'font:12px/1.6 -apple-system,sans-serif;border:1px solid #ddd;border-radius:10px;padding:10px;background:#fff';
+    document.body.appendChild(ta); ta.select();
+    toast('长按选中复制');
+  }
 }
 
 function listModels(){
@@ -412,6 +441,12 @@ $('mUsed').onclick=function(){
   var t='本次累计 输入'+usage.p+' / 输出'+usage.c+' tokens'+(balance!=null?('，余额 ¥'+balance):'');
   toast(t);
 };
+(function(){
+  var b=document.createElement('button');
+  b.id='mExport'; b.textContent='导出对话';
+  b.onclick=function(){ $('menu').classList.remove('on'); $('mask').classList.remove('on'); exportHist(); };
+  $('menu').appendChild(b);
+})();
 $('shClose').onclick=closeSheet;
 $('btnSave').onclick=applySave;
 $('btnList').onclick=listModels;

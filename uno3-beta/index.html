@@ -174,7 +174,9 @@ button:active{transform:translateY(1px)}
       <p><b>喊 UNO</b>　出到只剩 1 张必须马上喊：屏幕会亮出大按钮，<span class="k">1.8 秒</span>内点它。
       没喊被任何一家抓到，罚摸 <span class="k">2 张</span>。电脑出到 1 张时也有 20% 会忘，
       那一瞬间你可以「抓他」。</p>
-      <p><b>摸牌</b>　没有能出的就点「摸一张」；摸到能出的，可以出，也可以「过」。</p>
+      <p><b>摸牌</b>　没有能出的就点「摸一张」；摸到能出的，可以出，也可以「过」。
+      电脑那边一样：日志只会写<span class="k">「摸了一张」</span>或<span class="k">「摸了一张，过了」</span>，
+      不会告诉你他手里到底有没有牌 —— 跟真人打牌一样，他为什么摸，你得自己猜。</p>
     <p><b>歇一会儿</b>　打一半关掉不要紧，下次打开会接着这一局；想重新开始就点底部「重开这局」。</p>
       <p><b>罚牌叠加（房规，可选）</b>　默认按官方规则不叠。打开开关后：<span class="k">+2 可被 +2 / +4 接</span>、
       <span class="k">+4 只能被 +4 接</span>，累加后接不动的一方一次摸完。</p>
@@ -535,18 +537,15 @@ function aiTurn(pi){
   if(!S||S.over||S.turn!==pi||S.phase!=='play') return;
   var h=S.hands[pi],playable=[];
   for(var i=0;i<h.length;i++) if(canPlay(h[i])) playable.push(h[i]);
-  if(!playable.length){
+  // 没牌可出、或者自己想摸一张，对外表现必须完全一样：
+  // 别人只看到「摸了一张」或「摸了一张，过了」，看不出他手里当时有没有牌。
+  if(!playable.length || aiWantsPass(pi,playable)){
     var got=drawCards(1,pi);
-    if(got.length){
+    if(got.length && canPlay(got[0])){
       log(NAMES[pi]+' 摸了一张。');
-      if(canPlay(got[0])){ render(); setTimeout(function(){aiPlay(pi,got[0]);},420); return; }
+      render(); setTimeout(function(){aiPlay(pi,got[0]);},420); return;
     }
-    log(NAMES[pi]+' 过牌。');
-    S.turn=nextOf(pi,1);render();scheduleAi();return;
-  }
-  if(aiWantsPass(pi,playable)){
-    drawCards(1,pi);
-    log(NAMES[pi]+' 有牌没出，先摸了一张。');
+    log(NAMES[pi]+(got.length?' 摸了一张，过了。':' 过牌。'));
     S.turn=nextOf(pi,1);render();scheduleAi();return;
   }
   aiPlay(pi,aiPick(pi,playable));

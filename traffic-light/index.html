@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交通信号灯控制器 · 工程文件讲解</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --line:#e5e8ee; --text:#1f2733; --sub:#5b6572;
+    --brand:#1f6f54; --brand-soft:#e8f3ef; --accent:#c8772d; --accent-soft:#fdf1e6;
+    --code:#f0f2f5; --qa:#f7f9fc;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.75;
+  }
+  .layout{display:flex;min-height:100vh}
+  aside{
+    width:280px;flex:0 0 280px;background:#16241f;color:#e8efe0;
+    padding:22px 0;position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  aside .logo{padding:0 20px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+  aside .logo h1{font-size:17px;color:#fff;letter-spacing:.5px}
+  aside .logo p{font-size:12px;color:#9fb8ae;margin-top:4px}
+  .nav-group{margin-top:18px}
+  .nav-group h3{font-size:12px;color:#8fb3a5;padding:0 20px 8px;letter-spacing:1px}
+  .nav-item{
+    display:block;padding:8px 20px 8px 28px;font-size:14px;color:#d7e3dd;
+    text-decoration:none;border-left:3px solid transparent;cursor:pointer;
+  }
+  .nav-item:hover{background:rgba(255,255,255,.07)}
+  .nav-item.active{background:rgba(31,111,84,.35);border-left-color:#58c99f;color:#fff}
+  .nav-item .fname{font-family:Consolas,Menlo,monospace;font-size:12px;color:#9fc4b5}
+  main{flex:1;padding:32px 40px;max-width:1000px}
+  .crumb{font-size:13px;color:var(--sub);margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 28px;margin-bottom:22px}
+  h2{font-size:23px;margin-bottom:6px}
+  .tag{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:8px;padding:3px 12px;font-size:13px;margin:8px 0 16px}
+  h4{font-size:15px;margin:20px 0 10px;color:var(--brand)}
+  p{margin:10px 0;color:var(--text)}
+  ul,ol{margin:10px 0 10px 22px}
+  li{margin:6px 0}
+  code{background:var(--code);border-radius:5px;padding:1px 6px;font-family:Consolas,Menlo,monospace;font-size:13px}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f2f5f3;color:#33463e}
+  .qa{background:var(--qa);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+  .qa .q{font-weight:700;color:var(--accent);margin-bottom:6px}
+  .qa .a{color:var(--text)}
+  .callout{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  .flow .step{background:var(--brand-soft);color:var(--brand);border-radius:10px;padding:7px 12px;font-size:13px}
+  .flow .arrow{color:var(--sub)}
+  .tree{background:#101d18;color:#dfeae5;border-radius:12px;padding:18px 22px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.9}
+  .back{display:inline-block;margin-bottom:14px;font-size:13px;color:var(--brand);text-decoration:none;cursor:pointer}
+  .muted{color:var(--sub);font-size:13px}
+  @media (max-width:820px){
+    .layout{flex-direction:column}
+    aside{width:100%;flex:none;position:static;height:auto}
+    main{padding:20px 18px}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="logo">
+      <h1>交通信号灯控制器</h1>
+      <p>工程文件离线讲解 · 答辩预习用</p>
+    </div>
+    <nav id="nav"></nav>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+const GROUPS = [
+  { title:'开始', items:[{ id:'overview', title:'工程总览' }] },
+  { title:'源码（6 个 .v）', items:[
+    { id:'f_top',   title:'顶层封装', fname:'traffic_light.v' },
+    { id:'f_fsm',  title:'相位状态机', fname:'traffic_fsm.v' },
+    { id:'f_div',  title:'时钟分频', fname:'clock_div.v' },
+    { id:'f_bcd',  title:'十进制转换', fname:'bcd.v' },
+    { id:'f_scan', title:'数码管扫描', fname:'seg7_scan.v' },
+    { id:'f_deb',  title:'按键消抖', fname:'debounce.v' },
+  ]},
+  { title:'约束文件（3 个）', items:[
+    { id:'f_qpf',  title:'Quartus 工程文件', fname:'traffic_light.qpf' },
+    { id:'f_qsf',  title:'引脚分配表', fname:'traffic_light.qsf' },
+    { id:'f_sdc',  title:'时钟约束', fname:'traffic_light.sdc' },
+  ]},
+  { title:'测试台（4 个 tb）', items:[
+    { id:'f_tb_main',  title:'主测试台', fname:'tb_traffic_light.v' },
+    { id:'f_tb_report',title:'报告测试台', fname:'tb_report.v' },
+    { id:'f_tb_icarus',title:'波形工具测试台', fname:'tb_icarus.v' },
+    { id:'f_tb_rem',   title:'倒计时测试台', fname:'tb_rem.v' },
+  ]},
+  { title:'仿真结果（2 个 CSV）', items:[
+    { id:'f_csv1', title:'相位跳变记录', fname:'report_transitions.csv' },
+    { id:'f_csv2', title:'倒计时记录', fname:'rem_wave.csv' },
+  ]},
+];
+
+const DATA = {
+
+overview:{
+  title:'工程总览', tag:'先看懂整个工程是怎么组织的',
+  intro:[
+    '本工程是十字路口双方向交通信号灯控制器，用 Verilog HDL 写在 FPGA（Altera Cyclone IV E，型号 EP4CE10F17C8）上，编译工具是 Quartus Prime 18.0。',
+    '整个工程由四部分组成：<b>源码</b>（告诉板子怎么干活）、<b>约束文件</b>（告诉 Quartus 信号接到哪个引脚）、<b>测试台</b>（不上板、先在电脑里模拟验证）、<b>仿真结果记录</b>（模拟跑下来留下的数字）。',
+    '可以把源码理解成菜谱，约束理解成灶台与插座的对应位置，测试台是先试做一遍尝咸淡，CSV 就是试做笔记。'
+  ],
+  flow:[
+    '上电全红 1s','主绿 20s','主绿闪 3s','主黄 3s','全红 2s',
+    '次绿 15s','次绿闪 3s','次黄 3s','全红 2s','循环'
+  ],
+  callout:'上电全红 1s 为启动时一次性相位；之后两个方向轮流放行的循环周期为 51 秒（主链 28s + 次链 23s）。主方向放行期间次方向红灯 28 秒；次方向放行期间主方向红灯 23 秒。安全规则：任何时刻两个方向都不允许同时亮绿灯，黄灯期间对向保持红灯。',
+  tree:'测试台 tb_*.v\n  └── 例化 traffic_light（顶层）\n        ├── clock_div   时钟分频\n        ├── traffic_fsm 相位状态机\n        ├── debounce ×2 按键消抖\n        └── seg7_scan   数码管扫描\n              └── bcd ×2  十进制拆位',
+  sections:[
+    { h:'文件分组一览', table:{
+      head:['分组','数量','作用'],
+      rows:[
+        ['源码 .v','6 个','实现灯序、倒计时、数码管、消抖等全部逻辑'],
+        ['约束文件','3 个','工程标识、引脚分配、时钟周期约束'],
+        ['测试台 tb','4 个','喂信号、检查规则、落盘数据，不进 FPGA'],
+        ['结果 CSV','2 个','仿真留下的跳变记录与倒计时记录']
+      ]
+    }},
+    { h:'灯色编码（代码里统一约定）', table:{
+      head:['编码','含义'],
+      rows:[['100','红灯'],['010','黄灯'],['001','绿灯'],['000','灭']]
+    }},
+  ],
+  qa:[
+    { q:'这个课题要实现什么功能？', a:'十字路口两个方向轮流放行：绿灯常亮 → 绿灯闪烁 → 黄灯 → 全红过渡，再换另一个方向；板上带倒计时显示、紧急全红按键和蜂鸣器预警提示。' },
+    { q:'用什么器件和工具？', a:'FPGA 芯片 EP4CE10F17C8（学院自制板），Verilog HDL 编写，Quartus Prime 18.0 编译，功能仿真用 Icarus Verilog / GTKWave 与 ModelSim 查看。' },
+    { q:'为什么要用状态机？', a:'灯序是严格按顺序一步步走的流程（9 个相位），状态机最适合描述这种"现在处于哪一步、下一步去哪一步"的控制逻辑，清晰也不容易出互斥错误。' },
+    { q:'怎么保证两个方向不会同时绿灯？', a:'状态机在每个状态下直接查表给定灯色：主绿状态次方向必为红，次绿状态主方向必为红；测试台里还写了断言，仿真时一旦出现同时绿灯就报错。' },
+    { q:'程序是怎么下载到板子的？', a:'Quartus 编译生成 .sof 配置文件，通过 USB-Blaster 走 JTAG 下载到 FPGA。.sof 是易失配置，断电清空，本工程没有烧写板上 SPI Flash。' },
+    { q:'夜间黄闪功能实现了吗？', a:'没有作为已实现功能。拨码脚位在自制板上没有核定，代码里 night_on 恒置 0 断开；消抖和状态机接口已预留，拿到原理图后可以接回。答辩时不能说成"已经做出来"。' },
+    { q:'黄灯为什么看着是蓝色？', a:'板上 RGB 模块没有黄色灯珠，黄灯相位由蓝通道点亮呈现；状态机内部灯色表仍是标准的黄 010，只是顶层映射到 B 通道。' },
+  ]
+},
+
+f_top:{
+  title:'traffic_light.v（顶层封装）', tag:'总装图纸：把各个功能模块接线拼起来',
+  intro:[
+    '这是工程最上层的文件，Quartus 编译时以它为顶层。它本身不重新发明功能，而是例化（调用）下面五个模块，并把它们的接口接在一起。',
+    '顶层主要做四件事：调用分频模块、状态机模块、数码管扫描模块和两个消抖模块；处理紧急按键的锁定逻辑；决定蜂鸣器什么时候响；把逻辑上的红黄绿映射到板上 RGB 模块的红/绿/蓝通道引脚。'
+  ],
+  sections:[
+    { h:'对外主要接口', table:{
+      head:['接口','方向','说明'],
+      rows:[
+        ['clk','输入','50MHz 主时钟'],
+        ['rst_n','输入','复位，低电平有效'],
+        ['em_key_n','输入','紧急全红按键，低电平有效'],
+        ['night_sw_n','输入','夜间拨码（当前预留未启用）'],
+        ['main_light / side_light','输出','主/次方向逻辑灯色，供仿真和测试台观察'],
+        ['main_rgb / side_rgb','输出','主/次方向实际 RGB 引脚信号，下板使用'],
+        ['main_rem / side_rem','输出','两个方向剩余秒数'],
+        ['seg_out / dig_out','输出','数码管段选 / 位选'],
+        ['buzzer','输出','蜂鸣器，低电平响、高电平停']
+      ]
+    }},
+  ],
+  qa:[
+    { q:'顶层文件起什么作用？', a:'它是对外大门，负责把各功能模块连接成一个整体：分配参数、接好连线、处理按键锁定和蜂鸣器、做逻辑灯色到 RGB 引脚的映射，不承担具体计数或译码逻辑。' },
+    { q:'main_light 和 main_rgb 有什么区别？', a:'main_light 是逻辑灯色（100/010/001/000），主要给仿真和测试台看；main_rgb 是接到板上 RGB 模块实际引脚的输出信号，用于上板点亮。' },
+    { q:'紧急按键怎么实现锁定？', a:'消抖后检测下降沿（按下瞬间），每按一次翻转一次锁定态；锁定期间状态机不推进相位，双向保持全红，倒计时冻结。' },
+  ]
+},
+
+f_fsm:{
+  title:'traffic_fsm.v（相位状态机）', tag:'大脑：决定现在亮什么灯、什么时候切换',
+  intro:[
+    'fsm 是有限状态机的缩写。这个模块是整个交通灯的控制核心，按秒节拍在 9 个相位之间顺序切换，并查表输出两个方向的灯色，同时计算两个方向的剩余秒数。',
+    '代码里定义了 9 个状态：上电全红、主绿、主绿闪、主黄、全红过渡 1、次绿、次绿闪、次黄、全红过渡 2。紧急全红或夜间模式下，状态机停止推进，倒计时随之冻结。'
+  ],
+  sections:[
+    { h:'九个状态与灯色', table:{
+      head:['状态','主方向','次方向','时长'],
+      rows:[
+        ['上电全红','红','红','1s'],
+        ['主绿','绿','红','20s'],
+        ['主绿闪','绿闪','红','3s'],
+        ['主黄','黄','红','3s'],
+        ['全红过渡 1','红','红','2s'],
+        ['次绿','红','绿','15s'],
+        ['次绿闪','红','绿闪','3s'],
+        ['次黄','红','黄','3s'],
+        ['全红过渡 2','红','红','2s'],
+      ]
+    }},
+  ],
+  qa:[
+    { q:'状态机一共有几个状态？', a:'9 个：上电全红、主绿、主绿闪、主黄、全红过渡 1、次绿、次绿闪、次黄、全红过渡 2，走完最后一个状态回到主绿循环。' },
+    { q:'相位时长存在哪里？', a:'时长集中在顶层与状态机顶部的 parameter 参数里（主绿 20s、次绿 15s、闪烁 3s、黄灯 3s、全红 2s 等），改参数就能调时长，不用改状态流程。' },
+    { q:'紧急模式下为什么倒计时会停？', a:'em_active 为 1 时，状态机不再推进相位，相位内计时不变，派生出来的剩余秒数自然冻结；退出紧急模式后继续正常时序。' },
+    { q:'红灯时长是怎么算出来的？', a:'次方向红灯 = 主绿 + 主闪 + 主黄 + 全红 = 20+3+3+2=28s；主方向红灯 = 次绿 + 次闪 + 次黄 + 全红 = 15+3+3+2=23s。' },
+    { q:'warn_en 信号干什么用？', a:'它标记当前处于绿闪或黄灯预警相位，顶层据此让蜂鸣器按节拍嘀响；紧急和夜间模式下不输出预警。' },
+  ]
+},
+
+f_div:{
+  title:'clock_div.v（时钟分频）', tag:'把板子太快的心跳拆成秒节拍和闪烁节拍',
+  intro:[
+    '板上晶振是 50MHz，也就是每秒跳 5000 万次，直接拿来数秒根本没法用。这个模块把主时钟拆成两种慢节拍：',
+    '一是 1Hz 秒节拍脉冲 sec_tick，数满 5000 万个拍给一个脉冲，供状态机按秒计时；二是 500ms 翻转一次的电平 blink_level，供绿灯闪烁相位使用。'
+  ],
+  qa:[
+    { q:'50MHz 是怎么得到 1 秒节拍的？', a:'用计数器数时钟拍，数满 CLK_FREQ（50_000_000）个拍后清零并输出一个单拍宽脉冲，这就是 1 秒节拍。' },
+    { q:'闪烁节拍怎么产生？', a:'另一个计数器数满 CLK_FREQ/2 个拍（500ms）后翻转一次电平，绿灯就按这个电平亮灭交替。' },
+    { q:'仿真时为什么要改 CLK_FREQ？', a:'测试台把频率参数改小（例如 10），分频周期缩短到几个时钟拍，仿真几秒就能跑完整个循环，不用真等几十秒。' },
+  ]
+},
+
+f_bcd:{
+  title:'bcd.v（十进制拆位）', tag:'把一个秒数拆成十位和个位',
+  intro:[
+    '倒计时要显示"20 秒"，数码管上需要两个数字：十位 2、个位 0。芯片内部只存一个二进制数，这个模块负责把它拆成十位 tens 和个位 ones，分别送两个数码管。',
+    '输入范围 0~31（最长红灯派生时长 28s，留到 31）。代码对 20、10 分别做了判断，避免出现个位等于 10 的非法数字。'
+  ],
+  qa:[
+    { q:'为什么需要这个模块？', a:'数码管每一位只能显示 0~9 一个数字，两位数的倒计时必须先拆成十位和个位，再分别送对应的位扫描显示。' },
+    { q:'输入 20 输出什么？', a:'十位 2、个位 0；输入 15 输出十位 1、个位 5；输入个位数时十位为 0。' },
+  ]
+},
+
+f_scan:{
+  title:'seg7_scan.v（数码管动态扫描）', tag:'快速轮流点亮各位，让人眼看数字都在',
+  intro:[
+    '板上是多位七段数码管，同一时刻只能点亮其中一位。这个模块以很高的频率（上千次/秒）轮流选通每一位，人眼的视觉暂留会觉得所有数字同时亮，这就是动态扫描。',
+    '它安排哪一位显示主方向十位/个位、哪一位显示次方向；把数字翻译成七段码；倒计时只剩个位数时，十位的 0 不显示（前置零消隐）；最后把段选、位选信号送到对应引脚。内部又调用了两个 bcd 模块。'
+  ],
+  qa:[
+    { q:'什么是动态扫描？', a:'数码管各位共用一套段选线，同一时刻只点亮一位；扫描速度足够快时，人眼看到的是所有位同时显示，而不是一位一位闪。' },
+    { q:'前置零消隐是什么？', a:'倒计时只剩个位数时，十位的 0 不显示出来，避免屏幕上多出一个多余的 0。' },
+    { q:'共阳极是什么意思？', a:'共阳极指数码管公共端接正电源，段选引脚给低电平（0）时对应段点亮；这块板段选、位选都是低电平有效，模块内部用 SEG_ON / DIG_ON 极性参数统一控制反相输出。' },
+  ]
+},
+
+f_deb:{
+  title:'debounce.v（按键消抖）', tag:'过滤机械按键的抖动，避免误判',
+  intro:[
+    '机械按键按下、松开的一瞬间，触点会来回抖动几毫秒，信号在 0 和 1 之间乱跳，直接用会被误判成按了好几次。',
+    '这个模块先用两级触发器同步外部异步输入，再要求电平连续稳定保持 STABLE_CNT 个时钟拍（50MHz 下约 20ms）才承认输入变了，抖动期间一律不理。紧急按键和夜间拨码各用了一个这样的模块。'
+  ],
+  qa:[
+    { q:'为什么必须消抖？', a:'机械抖动会让信号在很短时间内反复跳变，电路会把一次按压识别成多次按键；消抖只在电平稳定一段时间后才更新输出。' },
+    { q:'稳定门槛是多少？', a:'参数 STABLE_CNT 默认 1_000_000 拍，50MHz 下约 20ms；输入和输出同极性。' },
+  ]
+},
+
+f_qpf:{
+  title:'traffic_light.qpf（工程文件）', tag:'告诉 Quartus 这是个什么工程',
+  intro:[
+    '纯文本的工程清单，记录工程名、Quartus 版本和当前版本（revision）。打开工程时双击的就是这个文件。它本身不写电路逻辑，Quartus 靠它知道工程包含哪些内容。'
+  ],
+  qa:[
+    { q:'qpf 文件是干什么的？', a:'工程标识文件，让 Quartus 识别并打开这个工程；真正的引脚和文件清单写在 qsf 里。' },
+  ]
+},
+
+f_qsf:{
+  title:'traffic_light.qsf（引脚分配表）', tag:'代码信号 ↔ 芯片引脚的对应关系',
+  intro:[
+    '代码里的信号名字和芯片上哪个物理引脚对应，全写在这个文件里。没有这份表，编译出来的电路不知道往哪个脚上送信号。文件末尾把没用的空闲脚都设成输入三态，避免误输出。'
+  ],
+  sections:[
+    { h:'主要引脚分配', table:{
+      head:['信号','引脚','说明'],
+      rows:[
+        ['clk','E1','50MHz 时钟'],
+        ['rst_n','N13','复位，低有效'],
+        ['main_rgb[2] R','B4','主方向红灯（J2）'],
+        ['main_rgb[1] G','B3','主方向绿灯'],
+        ['main_rgb[0] B','B1','主方向黄灯相位（蓝通道）'],
+        ['side_rgb[2] R','T2','次方向红灯（J1）'],
+        ['side_rgb[1] G','T3','次方向绿灯'],
+        ['side_rgb[0] B','T4','次方向黄灯相位（蓝通道）'],
+        ['seg_out[0]~[6]','R14/N16/P16/T15/P15/N12/N15','数码管 a~g 段选'],
+        ['dig_out[0]~[6]','T14/R13/M11/P11/N11/M10/P9','数码管位选（实测反向映射）'],
+        ['buzzer','C11','蜂鸣器，低电平响'],
+        ['em_key_n','M15','紧急全红按键，低有效'],
+        ['night_sw_n','T11','夜间拨码（预留未启用）'],
+      ]
+    }},
+  ],
+  qa:[
+    { q:'qsf 文件里都写了什么？', a:'工程用到的 Verilog 文件列表、SDC 约束文件、每个信号的引脚位置、空闲脚配置方式，以及器件型号。' },
+    { q:'为什么空闲脚要设成输入三态？', a:'避免未用引脚被默认驱动成输出，防止板上引脚之间误短路或产生不确定电平。' },
+  ]
+},
+
+f_sdc:{
+  title:'traffic_light.sdc（时钟约束）', tag:'告诉综合工具主时钟多快',
+  intro:[
+    '文件只有两行：声明主时钟叫 clk，周期 20ns（对应 50MHz）。Quartus 做时序分析时，用它判断电路能不能跑这么快、建立保持时间是否满足。'
+  ],
+  qa:[
+    { q:'sdc 约束是做什么用的？', a:'给出时钟名称和周期，供工具做时序检查；不写约束时工具无法判断电路速度是否达标。' },
+  ]
+},
+
+f_tb_main:{
+  title:'tb_traffic_light.v（主测试台）', tag:'功能最全的仿真检查程序',
+  intro:[
+    '测试台是另写的小程序，不进 FPGA、不烧板子。它给被测电路造时钟、按复位、模拟按键，然后检查输出有没有违反规则。',
+    '主测试台把真实频率和相位时长都改小，仿真几秒就能跑完一个循环，逐项检查：复位期间双向全红；二次复位能否回到初始状态；全程两个方向绿灯不能同时亮；每个相位停留秒数是否正确；并把灯色和状态变化打印出来。'
+  ],
+  qa:[
+    { q:'测试台会被下载到板子上吗？', a:'不会。测试台只在仿真环境里运行，用于验证逻辑；进 FPGA 的只有源码和约束。' },
+    { q:'为什么仿真要把时长改小？', a:'真实时长几十秒，仿真等不起；把相位时长覆盖成 2 秒、时钟频率改小，就能快速跑完完整循环，重点看相位顺序和规则是否正确。' },
+    { q:'互斥断言是什么？', a:'测试台里写的检查：如果出现 main_light 绿灯和 side_light 绿灯同时为 1，就打印 ERROR 并报警，自动抓出互斥错误。' },
+  ]
+},
+
+f_tb_report:{
+  title:'tb_report.v（报告测试台）', tag:'把跳变时刻写进 CSV',
+  intro:[
+    '和主测试台同一套参数覆盖，主要目的是把每个灯色跳变时刻写入报告 CSV，用于核对相位顺序和双向互斥关系。'
+  ],
+  qa:[
+    { q:'它和主测试台区别在哪？', a:'检查思路相同，侧重点是落盘跳变记录；报告里用这份数据说明"仿真验证了相位顺序与安全规则"。' },
+  ]
+},
+
+f_tb_icarus:{
+  title:'tb_icarus.v（波形工具测试台）', tag:'导出完整波形供窗口查看',
+  intro:[
+    '给 Icarus Verilog / GTKWave 用的版本，导出完整 VCD 波形文件，方便在波形窗口里一格一格看信号随时间的变化。'
+  ],
+  qa:[
+    { q:'VCD 是什么？', a:'一种波形记录文件，仿真工具可以把它打开，按时间轴显示每个信号的高低电平变化。' },
+  ]
+},
+
+f_tb_rem:{
+  title:'tb_rem.v（倒计时测试台）', tag:'记录两个方向剩余秒数',
+  intro:[
+    '专门记录主方向、次方向的剩余秒数随时间变化，落盘成 rem_wave.csv；报告里的倒计时阶梯波形图就是从这份数据画出来的。'
+  ],
+  qa:[
+    { q:'倒计时波形数据从哪来？', a:'由 tb_rem.v 在仿真中逐拍读取 main_rem、side_rem，写入 CSV；波形图再依据 CSV 绘制，不是手画数据。' },
+  ]
+},
+
+f_csv1:{
+  title:'report_transitions.csv（相位跳变记录）', tag:'每次灯色/状态变化的时间记录',
+  intro:[
+    '共 49 条记录（另含一行表头），记录仿真中关键跳变时刻的状态与灯色。列含义如下：'
+  ],
+  sections:[
+    { h:'各列含义', table:{
+      head:['列名','含义'],
+      rows:[
+        ['time_ns','仿真时间（纳秒）'],
+        ['state','当前状态编号 0~8'],
+        ['main / side','主/次方向灯码（100 红、010 黄、001 绿、000 灭）'],
+        ['main_rem / side_rem','两个方向剩余秒数'],
+        ['sec_tick','秒节拍脉冲']
+      ]
+    }},
+  ],
+  qa:[
+    { q:'这份 CSV 用来证明什么？', a:'证明相位顺序正确、双向绿灯互斥、倒计时随相位递减，与状态机设计一致。' },
+  ]
+},
+
+f_csv2:{
+  title:'rem_wave.csv（倒计时记录）', tag:'逐拍记录剩余秒数',
+  intro:[
+    '共 303 条记录（另含一行表头），逐拍记录倒计时数值，列是：时间、状态、主/次灯码、主剩余秒数、次剩余秒数。倒计时阶梯波形图的数据来源就是这份文件。'
+  ],
+  qa:[
+    { q:'两列倒计时为什么此消彼长？', a:'主方向放行时主倒计时按本相位递减，次方向倒计时按对向放行链派生；换到次方向放行后反过来，波形上呈现两条阶梯交替下降。' },
+  ]
+},
+
+};
+
+const nav = document.getElementById('nav');
+const main = document.getElementById('main');
+
+function buildNav(){
+  GROUPS.forEach(g=>{
+    const h = document.createElement('div');
+    h.className = 'nav-group';
+    h.innerHTML = '<h3>'+g.title+'</h3>';
+    g.items.forEach(it=>{
+      const a = document.createElement('a');
+      a.className = 'nav-item';
+      a.dataset.id = it.id;
+      a.href = '#/'+it.id;
+      a.innerHTML = it.title + (it.fname ? '<div class="fname">'+it.fname+'</div>' : '');
+      h.appendChild(a);
+    });
+    nav.appendChild(h);
+  });
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderSection(sec){
+  let html = '<h4>'+esc(sec.h)+'</h4>';
+  if(sec.table){
+    html += '<table><thead><tr>'+sec.table.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
+    sec.table.rows.forEach(r=>{ html += '<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>'; });
+    html += '</tbody></table>';
+  }
+  return html;
+}
+
+function renderEntry(id){
+  const d = DATA[id];
+  if(!d){ main.innerHTML = '<div class="card">未找到内容。</div>'; return; }
+  let html = '<div class="crumb">交通信号灯控制器 / '+esc(d.title)+'</div>';
+  html += '<div class="card"><h2>'+esc(d.title)+'</h2><span class="tag">'+esc(d.tag)+'</span>';
+  (d.intro||[]).forEach(p=>{ html += '<p>'+p+'</p>'; });
+  if(d.flow){
+    html += '<div class="flow">';
+    d.flow.forEach((s,i)=>{
+      html += (i?'<span class="arrow">→</span>':'')+'<span class="step">'+esc(s)+'</span>';
+    });
+    html += '</div>';
+  }
+  if(d.callout){ html += '<div class="callout">'+d.callout+'</div>'; }
+  if(d.tree){ html += '<div class="tree">'+esc(d.tree)+'</div>'; }
+  (d.sections||[]).forEach(s=>{ html += renderSection(s); });
+  html += '</div>';
+
+  if(d.qa && d.qa.length){
+    html += '<div class="card"><h4>答辩可能被问到</h4>';
+    d.qa.forEach(x=>{
+      html += '<div class="qa"><div class="q">问：'+esc(x.q)+'</div><div class="a">答：'+x.a+'</div></div>';
+    });
+    html += '</div>';
+  }
+  main.innerHTML = html;
+}
+
+function route(){
+  const id = (location.hash || '#/overview').replace('#/','') || 'overview';
+  renderEntry(id);
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active', n.dataset.id === id);
+  });
+  window.scrollTo(0,0);
+}
+
+buildNav();
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

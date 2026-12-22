@@ -1,0 +1,21 @@
+{
+  "id": "uno3-pwa",
+  "name": "UNO 三人局",
+  "short_name": "UNO 三人",
+  "description": "你 + 电脑一号 + 电脑二号打一局 UNO，反转牌真的改方向。离线和断网都能玩。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0B231B",
+  "theme_color": "#0B231B",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
